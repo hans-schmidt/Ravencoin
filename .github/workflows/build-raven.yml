@@ -1,14 +1,14 @@
 name: Build Raven
 
 on:
-  push:
-    branches:
-      - release*
-  pull_request:
-    branches:
-      - master
-      - develop
-      - release*
+#  push:
+#    branches:
+#      - release*
+#  pull_request:
+#    branches:
+#      - master
+#      - develop
+#      - release*
 #    paths-ignore:
 #      - 'binaries/**'
 #      - 'community/**'
@@ -19,6 +19,11 @@ on:
 #      - 'static-builds/**'
 #      - 'whitepaper/**'
 #      - '*.md'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Target branch to build'
+        required: true
 
 env:
   SCRIPTS: ${{ GITHUB.WORKSPACE }}/.github/scripts
