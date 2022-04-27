@@ -30,7 +30,7 @@ static const int KAWPOW_VERSION = 70027;
 //! disconnect from peers older than this proto version
 //!!! Anytime this value is changed please also update the "MY_VERSION" value to match in the
 //!!! ./test/functional/test_framework/mininode.py file. Not doing so will cause verack to fail!
-static const int MIN_PEER_PROTO_VERSION = X16RV2_VERSION;
+static const int MIN_PEER_PROTO_VERSION = P2SH_ASSETS_VERSION;
 
 //! nTime field added to CAddress, starting with this version;
 //! if possible, avoid requesting addresses nodes older than this
@@ -61,6 +61,6 @@ static const int ASSETDATA_VERSION_UPDATED = 70020;
 static const int MESSAGING_RESTRICTED_ASSETS_VERSION = 70026;
 
 //! In this version, P2SH Assets were introduced
-static const int MESSAGING_P2SH_ASSETS_VERSION = 70029;
+static const int P2SH_ASSETS_VERSION = 70029;
 
 #endif // RAVEN_VERSION_H
