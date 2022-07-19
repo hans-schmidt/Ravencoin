@@ -849,7 +849,7 @@ bool ReissueAssetFromScript(const CScript& scriptPubKey, CReissueAsset& reissue,
 
 bool AssetNullDataFromScript(const CScript& scriptPubKey, CNullAssetTxData& assetData, std::string& strAddress)
 {
-    if (!scriptPubKey.IsNullAssetTxDataScript()) {
+    if (IsTagP2SHActive() ? !scriptPubKey.IsNullAssetTxDataScriptPostTag() : !scriptPubKey.IsNullAssetTxDataScriptPreTag()) {
         return false;
     }
 

@@ -601,6 +601,8 @@ bool AreCoinbaseCheckAssetsDeployed();
 
 bool AreP2SHAssetsAllowed();
 
+bool IsTagP2SHActive();
+
 // Only used by test framework
 void SetEnforcedValues(bool value);
 void SetEnforcedCoinbase(bool value);

@@ -329,8 +329,8 @@ void AddCoins(CCoinsViewCache& cache, const CTransaction &tx, int nHeight, uint2
                 }
 
                 CScript script = tx.vout[i].scriptPubKey;
-                if (script.IsNullAsset()) {
-                    if (script.IsNullAssetTxDataScript()) {
+                if (IsTagP2SHActive() ? script.IsNullAssetPostTag() : script.IsNullAssetPreTag()) {
+                    if (IsTagP2SHActive() ? script.IsNullAssetTxDataScriptPostTag() : script.IsNullAssetTxDataScriptPreTag()) {
                         CNullAssetTxData data;
                         std::string address;
                         AssetNullDataFromScript(script, data, address);

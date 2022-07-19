@@ -126,7 +126,7 @@ bool Solver(const CScript& scriptPubKey, txnouttype& typeRet, txnouttype& script
         typeRet = TX_RESTRICTED_ASSET_DATA;
 
         if (scriptPubKey.size() >= 23 && scriptPubKey[1] != OP_RESERVED) {
-            if (scriptPubKey[1] == OP_1NEGATE) {
+            if (scriptPubKey[1] == OP_1NEGATE && IsTagP2SHActive()) {
                 // P2SH script
                 scriptTypeRet = TX_SCRIPTHASH;
                 std::vector<unsigned char> hashBytes(scriptPubKey.begin() + 3, scriptPubKey.begin() + 23);
@@ -264,7 +264,7 @@ bool ExtractDestination(const CScript& scriptPubKey, CTxDestination& addressRet)
         return true;
     } else if (whichType == TX_RESTRICTED_ASSET_DATA) {
         if (vSolutions.size()) {
-            if (scriptType == TX_SCRIPTHASH) {
+            if (scriptType == TX_SCRIPTHASH && IsTagP2SHActive()) {
                 addressRet = CScriptID(uint160(vSolutions[0]));
             } else {
                 addressRet = CKeyID(uint160(vSolutions[0]));
@@ -368,9 +368,13 @@ namespace
 
         bool operator()(const CScriptID &scriptID) const {
             script->clear();
-            // OP1_NEGATE was chosen because it is a PUSH only value and it worked.
-            // You can use any PUSH value though
-            *script << OP_RVN_ASSET << OP_1NEGATE << ToByteVector(scriptID);
+            if (IsTagP2SHActive()) {
+                // OP1_NEGATE was chosen because it is a PUSH only value and it worked.
+                // You can use any PUSH value though
+                *script << OP_RVN_ASSET << OP_1NEGATE << ToByteVector(scriptID);
+            } else {
+                *script << OP_RVN_ASSET << ToByteVector(scriptID);
+            }
             return true;
         }
     };

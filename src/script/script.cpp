@@ -355,11 +355,25 @@ bool CScript::IsTransferAsset() const
     return false;
 }
 
+/**
 bool CScript::IsNullAsset() const
 {
     return IsNullAssetTxDataScript() || IsNullGlobalRestrictionAssetTxDataScript() || IsNullAssetVerifierTxDataScript();
 }
+*/
 
+bool CScript::IsNullAssetPreTag() const
+{
+    return IsNullAssetTxDataScriptPreTag() || IsNullGlobalRestrictionAssetTxDataScript() || IsNullAssetVerifierTxDataScript();
+}
+
+bool CScript::IsNullAssetPostTag() const
+{
+    return IsNullAssetTxDataScriptPostTag() || IsNullGlobalRestrictionAssetTxDataScript() || IsNullAssetVerifierTxDataScript();
+}
+
+
+/**
 bool CScript::IsNullAssetTxDataScript() const
 {
     bool p2pkh =  (this->size() > 23 &&
@@ -373,6 +387,31 @@ bool CScript::IsNullAssetTxDataScript() const
 
     return p2sh || p2pkh;
 }
+*/
+
+bool CScript::IsNullAssetTxDataScriptPreTag() const
+{
+    bool p2pkh =  (this->size() > 23 &&
+            (*this)[0] == OP_RVN_ASSET &&
+            (*this)[1] == 0x14);
+
+    return p2pkh;
+}
+
+bool CScript::IsNullAssetTxDataScriptPostTag() const
+{
+    bool p2pkh =  (this->size() > 23 &&
+            (*this)[0] == OP_RVN_ASSET &&
+            (*this)[1] == 0x14);
+
+    bool p2sh = (this->size() > 23 &&
+                 (*this)[0] == OP_RVN_ASSET &&
+                 (*this)[1] == OP_1NEGATE &&
+                 (*this)[2] == 0x14);
+
+    return p2sh || p2pkh;
+}
+
 
 bool CScript::IsNullGlobalRestrictionAssetTxDataScript() const
 {

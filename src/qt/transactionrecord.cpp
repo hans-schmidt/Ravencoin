@@ -57,7 +57,7 @@ QList<TransactionRecord> TransactionRecord::decomposeTransaction(const CWallet *
             isminetype mine = wallet->IsMine(txout);
 
             /** RVN START */
-            if (txout.scriptPubKey.IsAssetScript() || txout.scriptPubKey.IsNullAssetTxDataScript() || txout.scriptPubKey.IsNullGlobalRestrictionAssetTxDataScript())
+            if (txout.scriptPubKey.IsAssetScript() || (IsTagP2SHActive() ? txout.scriptPubKey.IsNullAssetTxDataScriptPostTag() : txout.scriptPubKey.IsNullAssetTxDataScriptPreTag()) || txout.scriptPubKey.IsNullGlobalRestrictionAssetTxDataScript())
                 continue;
             /** RVN END */
 
@@ -105,7 +105,7 @@ QList<TransactionRecord> TransactionRecord::decomposeTransaction(const CWallet *
         for (const CTxOut& txout : wtx.tx->vout)
         {
             /** RVN START */
-            if (txout.scriptPubKey.IsAssetScript() || txout.scriptPubKey.IsNullAssetTxDataScript() || txout.scriptPubKey.IsNullGlobalRestrictionAssetTxDataScript())
+            if (txout.scriptPubKey.IsAssetScript() || (IsTagP2SHActive() ? txout.scriptPubKey.IsNullAssetTxDataScriptPostTag() : txout.scriptPubKey.IsNullAssetTxDataScriptPreTag()) || txout.scriptPubKey.IsNullGlobalRestrictionAssetTxDataScript())
                 continue;
             /** RVN END */
 
@@ -192,7 +192,7 @@ QList<TransactionRecord> TransactionRecord::decomposeTransaction(const CWallet *
                 for (unsigned int nOut = 0; nOut < wtx.tx->vout.size(); nOut++) {
                     const CTxOut &txout = wtx.tx->vout[nOut];
 
-                    if (txout.scriptPubKey.IsAssetScript() || txout.scriptPubKey.IsNullAssetTxDataScript() || txout.scriptPubKey.IsNullGlobalRestrictionAssetTxDataScript()) {
+                    if (txout.scriptPubKey.IsAssetScript() || (IsTagP2SHActive() ? txout.scriptPubKey.IsNullAssetTxDataScriptPostTag() : txout.scriptPubKey.IsNullAssetTxDataScriptPreTag()) || txout.scriptPubKey.IsNullGlobalRestrictionAssetTxDataScript()) {
                         fIsMixedDebit = false;
                         break;
                     }

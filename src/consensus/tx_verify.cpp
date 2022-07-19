@@ -198,12 +198,12 @@ bool CheckTransaction(const CTransaction& tx, CValidationState &state, bool fChe
 
         /** RVN START */
         // Find and handle all new OP_RVN_ASSET null data transactions
-        if (txout.scriptPubKey.IsNullAsset()) {
+        if (IsTagP2SHActive() ? txout.scriptPubKey.IsNullAssetPostTag() : txout.scriptPubKey.IsNullAssetPreTag()) {
             CNullAssetTxData data;
             std::string address;
             std::string strError = "";
 
-            if (txout.scriptPubKey.IsNullAssetTxDataScript()) {
+            if (IsTagP2SHActive() ? txout.scriptPubKey.IsNullAssetTxDataScriptPostTag() : txout.scriptPubKey.IsNullAssetTxDataScriptPreTag()) {
                 if (!AssetNullDataFromScript(txout.scriptPubKey, data, address))
                     return state.DoS(100, false, REJECT_INVALID, "bad-txns-null-asset-data-serialization");
 
@@ -381,7 +381,7 @@ bool CheckTransaction(const CTransaction& tx, CValidationState &state, bool fChe
 
         if (AreCoinbaseCheckAssetsDeployed()) {
             for (auto vout : tx.vout) {
-                if (vout.scriptPubKey.IsAssetScript() || vout.scriptPubKey.IsNullAsset()) {
+                if (vout.scriptPubKey.IsAssetScript() || (IsTagP2SHActive() ? vout.scriptPubKey.IsNullAssetPostTag() : vout.scriptPubKey.IsNullAssetPreTag()) ) {
                     return state.DoS(0, error("%s: coinbase contains asset transaction", __func__),
                                      REJECT_INVALID, "bad-txns-coinbase-contains-asset-txes");
                 }
@@ -671,12 +671,12 @@ bool Consensus::CheckTxAssets(const CTransaction& tx, CValidationState& state, c
             if (fIsAsset && !AreAssetsDeployed())
                 return state.DoS(100, false, REJECT_INVALID, "bad-txns-is-asset-and-asset-not-active");
 
-            if (txout.scriptPubKey.IsNullAsset()) {
+            if (IsTagP2SHActive() ? txout.scriptPubKey.IsNullAssetPostTag() : txout.scriptPubKey.IsNullAssetPreTag()) {
                 if (!AreRestrictedAssetsDeployed())
                     return state.DoS(100, false, REJECT_INVALID,
                                      "bad-tx-null-asset-data-before-restricted-assets-activated");
 
-                if (txout.scriptPubKey.IsNullAssetTxDataScript()) {
+                if (IsTagP2SHActive() ? txout.scriptPubKey.IsNullAssetTxDataScriptPostTag() : txout.scriptPubKey.IsNullAssetTxDataScriptPreTag()) {
                     if (!ContextualCheckNullAssetTxOut(txout, assetCache, strError, myNullAssetData))
                         return state.DoS(100, false, REJECT_INVALID, strError, false, "", tx.GetHash());
                 } else if (txout.scriptPubKey.IsNullGlobalRestrictionAssetTxDataScript()) {

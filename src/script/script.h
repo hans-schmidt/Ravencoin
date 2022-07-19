@@ -674,8 +674,12 @@ public:
     bool IsReissueAsset() const;
     bool IsTransferAsset() const;
     bool IsAsset() const;
-    bool IsNullAsset() const; // Checks all three of the NULL Asset Tx types
-    bool IsNullAssetTxDataScript() const;
+//    bool IsNullAsset() const; // Checks all three of the NULL Asset Tx types
+    bool IsNullAssetPreTag() const;
+    bool IsNullAssetPostTag() const;
+//    bool IsNullAssetTxDataScript() const;
+    bool IsNullAssetTxDataScriptPreTag() const;
+    bool IsNullAssetTxDataScriptPostTag() const;
     bool IsNullAssetVerifierTxDataScript() const;
     bool IsNullGlobalRestrictionAssetTxDataScript() const;
     /** RVN END */

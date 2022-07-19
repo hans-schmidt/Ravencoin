@@ -1027,7 +1027,7 @@ static bool AcceptToMemoryPoolWorker(const CChainParams& chainparams, CTxMemPool
                             }
                         }
                     }
-                } else if (out.scriptPubKey.IsNullAssetTxDataScript()) {
+                } else if (IsTagP2SHActive() ? out.scriptPubKey.IsNullAssetTxDataScriptPostTag() : out.scriptPubKey.IsNullAssetTxDataScriptPreTag()) {
                     // We need to track all tags that are being adding to address, that live in the mempool
                     // This will allow us to keep the mempool clean, and only allow one tag per address at a time into the mempool
                     CNullAssetTxData addressNullData;
@@ -1938,7 +1938,7 @@ static DisconnectResult DisconnectBlock(const CBlock& block, const CBlockIndex* 
             } else {
                 if(AreRestrictedAssetsDeployed()) {
                     if (assetsCache) {
-                        if (tx.vout[o].scriptPubKey.IsNullAsset()) {
+                        if (IsTagP2SHActive() ? tx.vout[o].scriptPubKey.IsNullAssetPostTag() : tx.vout[o].scriptPubKey.IsNullAssetPreTag()) {
                             if (tx.vout[o].scriptPubKey.IsNullAssetVerifierTxDataScript()) {
                                 indexOfRestrictedAssetVerifierString = o;
                             } else {
@@ -2119,7 +2119,7 @@ static DisconnectResult DisconnectBlock(const CBlock& block, const CBlockIndex* 
                     for (auto index: vNullAssetTxIndex) {
                         CScript script = tx.vout[index].scriptPubKey;
 
-                        if (script.IsNullAssetTxDataScript()) {
+                        if (IsTagP2SHActive() ? script.IsNullAssetTxDataScriptPostTag() : script.IsNullAssetTxDataScriptPreTag()) {
                             CNullAssetTxData data;
                             std::string address;
                             if (!AssetNullDataFromScript(script, data, address)) {
@@ -2559,7 +2559,7 @@ static bool ConnectBlock(const CBlock& block, CValidationState& state, CBlockInd
                 for (auto out : tx.vout)
                     if (out.scriptPubKey.IsAssetScript())
                         return state.DoS(100, error("%s : Received Block with tx that contained an asset when assets wasn't active", __func__), REJECT_INVALID, "bad-txns-assets-not-active");
-                    else if (out.scriptPubKey.IsNullAsset())
+                    else if (IsTagP2SHActive() ? out.scriptPubKey.IsNullAssetPostTag() : out.scriptPubKey.IsNullAssetPreTag())
                         return state.DoS(100, error("%s : Received Block with tx that contained an null asset data tx when assets wasn't active", __func__), REJECT_INVALID, "bad-txns-null-data-assets-not-active");
             }
 
@@ -5881,6 +5881,15 @@ bool IsRestrictedActive(unsigned int nBlockNumber)
 bool AreP2SHAssetsAllowed()
 {
     const ThresholdState thresholdState = VersionBitsTipState(GetParams().GetConsensus(), Consensus::DEPLOYMENT_P2SH_ASSETS);
+    if (thresholdState == THRESHOLD_ACTIVE)
+        return true;
+
+    return false;
+}
+
+bool IsTagP2SHActive()
+{
+    const ThresholdState thresholdState = VersionBitsTipState(GetParams().GetConsensus(), Consensus::DEPLOYMENT_TAG_P2SH);
     if (thresholdState == THRESHOLD_ACTIVE)
         return true;
 

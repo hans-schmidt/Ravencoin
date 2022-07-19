@@ -38,6 +38,10 @@ const struct VBDeploymentInfo VersionBitsDeploymentInfo[Consensus::MAX_VERSION_B
     {
             /*.name =*/ "p2sh_assets",
             /*.gbt_force =*/ true,
+    },
+    {
+            /*.name =*/ "tag_p2sh",
+            /*.gbt_force =*/ true,
     }
 };
 
